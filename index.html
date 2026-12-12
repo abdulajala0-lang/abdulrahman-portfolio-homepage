@@ -199,6 +199,42 @@
     padding: 4px 0 8px;
   }
 
+  .view-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 18px 0 4px;
+  }
+  .view-toggle {
+    display: inline-flex;
+    border: 1px solid var(--line);
+    border-radius: 100px;
+    padding: 3px;
+  }
+  .view-toggle button {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: transparent;
+    color: var(--text-dim);
+    border: none;
+    border-radius: 100px;
+    padding: 7px 16px;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .view-toggle button:hover { color: var(--text); }
+  .view-toggle button.on { background: var(--text); color: #0C0C0D; }
+  .cs-right { display: flex; align-items: center; gap: 16px; flex-shrink: 0; }
+  .cs-era {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
   @media (max-width: 720px) {
     .cs-pane { display: none; }
     .era-dropdown.open { max-height: 2000px; }
@@ -351,6 +387,13 @@
       <h2>Selected work</h2>
       <span class="mono" id="total-count"></span>
     </div>
+    <div class="view-bar">
+      <span class="mono">View by</span>
+      <div class="view-toggle">
+        <button id="vt-skill" class="on" onclick="setMode('skill')">Skill</button>
+        <button id="vt-era" onclick="setMode('era')">Era</button>
+      </div>
+    </div>
 
     <div class="layout">
       <div class="era-index" id="era-index"></div>
@@ -384,6 +427,8 @@
   // ---------------------------------------------------------------
   // Add work by adding one object to an era's `caseStudies` array.
   // type: "caselab" or "behance".
+  // skills: any of 'design', 'video', 'motion'.
+  //   A project can have several; it shows up under each one.
   // ---------------------------------------------------------------
   const ERAS = [
     {
@@ -391,13 +436,13 @@
       year: '2024 — Present',
       color: '#1F8A5C',
       caseStudies: [
-        { title: 'Off The Grid', url: 'https://caselab-app-beta.vercel.app/case-study/off-the-grid', type: 'caselab' },
-        { title: 'Pai Program', url: 'https://caselab-app-beta.vercel.app/case-study/pai-program', type: 'caselab' },
-        { title: 'Raindrop Campaign', url: 'https://caselab-app-beta.vercel.app/case-study/raindrop-campaign', type: 'caselab' },
-        { title: 'Investor Podcast', url: 'https://caselab-app-beta.vercel.app/case-study/investor-podcast', type: 'caselab' },
-        { title: 'Feature Highlight', url: 'https://caselab-app-beta.vercel.app/case-study/powermap-product-feature-videos', type: 'caselab' },
-        { title: 'Loneliness', url: 'https://caselab-app-beta.vercel.app/case-study/loneliness', type: 'caselab' },
-        { title: 'The Current Club', url: 'https://caselab-app-beta.vercel.app/case-study/the-current-club-images', type: 'caselab' },
+        { title: 'Off The Grid', url: 'https://caselab-app-beta.vercel.app/case-study/off-the-grid', type: 'caselab', skills: ['design', 'video'] },
+        { title: 'Pai Program', url: 'https://caselab-app-beta.vercel.app/case-study/pai-program', type: 'caselab', skills: ['video'] },
+        { title: 'Raindrop Campaign', url: 'https://caselab-app-beta.vercel.app/case-study/raindrop-campaign', type: 'caselab', skills: ['video'] },
+        { title: 'Investor Podcast', url: 'https://caselab-app-beta.vercel.app/case-study/investor-podcast', type: 'caselab', skills: ['video'] },
+        { title: 'Feature Highlight', url: 'https://caselab-app-beta.vercel.app/case-study/powermap-product-feature-videos', type: 'caselab', skills: ['motion'] },
+        { title: 'Loneliness', url: 'https://caselab-app-beta.vercel.app/case-study/loneliness', type: 'caselab', skills: ['video'] },
+        { title: 'The Current Club', url: 'https://caselab-app-beta.vercel.app/case-study/the-current-club-images', type: 'caselab', skills: ['design', 'video'] },
       ]
     },
     {
@@ -405,8 +450,8 @@
       year: '2023 — 2024',
       color: '#B23A48',
       caseStudies: [
-        { title: 'Make Halftime Count — Merch', url: 'https://www.behance.net/gallery/192703835/Make-Halftime-Count-Merch', type: 'behance' },
-        { title: 'Addmie — Merchandising', url: 'https://www.behance.net/gallery/189379749/Addmie-Merchandising', type: 'behance' },
+        { title: 'Make Halftime Count — Merch', url: 'https://www.behance.net/gallery/192703835/Make-Halftime-Count-Merch', type: 'behance', skills: ['design'] },
+        { title: 'Addmie — Merchandising', url: 'https://www.behance.net/gallery/189379749/Addmie-Merchandising', type: 'behance', skills: ['design'] },
       ]
     },
     {
@@ -414,7 +459,7 @@
       year: '2022',
       color: '#8257E5',
       caseStudies: [
-        { title: 'Quore Media Agency 2022', url: 'https://www.behance.net/gallery/184515481/Quore-Media-Agency-2022', type: 'behance' },
+        { title: 'Quore Media Agency 2022', url: 'https://www.behance.net/gallery/184515481/Quore-Media-Agency-2022', type: 'behance', skills: ['design'] },
       ]
     },
     {
@@ -422,14 +467,14 @@
       year: '2021 — 2023',
       color: '#5FA8FF',
       caseStudies: [
-        { title: 'Sarauta — Lagos Dinner 2022', url: 'https://www.behance.net/gallery/184854895/AIESEC-In-Lagos-Dinner-2022', type: 'behance' },
-        { title: 'Agbaya Linkup — Hangout', url: 'https://www.behance.net/gallery/184720919/Agbaya-Linkup-Hangout', type: 'behance' },
-        { title: 'Concept Merch for AIESEC in Lagos 2022', url: 'https://www.behance.net/gallery/183949265/Concept-Merch-for-AIESEC-In-Lagos-2022', type: 'behance' },
-        { title: 'AIESEC in Lagos — GV Posters 2022', url: 'https://www.behance.net/gallery/184058223/AIESEC-In-Lagos-GV-Posters-2022', type: 'behance' },
-        { title: 'AIESEC in Lagos — GT Posters 2022', url: 'https://www.behance.net/gallery/184058565/AIESEC-In-Lagoss-GT-Posters-2022', type: 'behance' },
-        { title: 'TechFest 2022', url: 'https://www.behance.net/gallery/184733003/TechFest-2022', type: 'behance' },
-        { title: 'Celebratory Posters for AIESEC in Lagos', url: 'https://www.behance.net/gallery/184854027/Celebratory-Posters-for-AIESEC-In-Lagos', type: 'behance' },
-        { title: 'One Bus to Kumasi — IXP 2023', url: 'https://www.behance.net/gallery/184854927/One-Bus-to-Kumasi-IXP-2023', type: 'behance' },
+        { title: 'Sarauta — Lagos Dinner 2022', url: 'https://www.behance.net/gallery/184854895/AIESEC-In-Lagos-Dinner-2022', type: 'behance', skills: ['design'] },
+        { title: 'Agbaya Linkup — Hangout', url: 'https://www.behance.net/gallery/184720919/Agbaya-Linkup-Hangout', type: 'behance', skills: ['design'] },
+        { title: 'Concept Merch for AIESEC in Lagos 2022', url: 'https://www.behance.net/gallery/183949265/Concept-Merch-for-AIESEC-In-Lagos-2022', type: 'behance', skills: ['design'] },
+        { title: 'AIESEC in Lagos — GV Posters 2022', url: 'https://www.behance.net/gallery/184058223/AIESEC-In-Lagos-GV-Posters-2022', type: 'behance', skills: ['design'] },
+        { title: 'AIESEC in Lagos — GT Posters 2022', url: 'https://www.behance.net/gallery/184058565/AIESEC-In-Lagoss-GT-Posters-2022', type: 'behance', skills: ['design'] },
+        { title: 'TechFest 2022', url: 'https://www.behance.net/gallery/184733003/TechFest-2022', type: 'behance', skills: ['design'] },
+        { title: 'Celebratory Posters for AIESEC in Lagos', url: 'https://www.behance.net/gallery/184854027/Celebratory-Posters-for-AIESEC-In-Lagos', type: 'behance', skills: ['design'] },
+        { title: 'One Bus to Kumasi — IXP 2023', url: 'https://www.behance.net/gallery/184854927/One-Bus-to-Kumasi-IXP-2023', type: 'behance', skills: ['design'] },
       ]
     },
     {
@@ -437,26 +482,57 @@
       year: '2020 — 2025',
       color: '#E0792E',
       caseStudies: [
-        { title: 'Mystique Gala — Dinner & Awards', url: 'https://www.behance.net/gallery/208896861/Mystique-Gala-Dinner-and-Awards', type: 'behance' },
-        { title: 'Oraimo Spacebuds 2 — Teaser', url: 'https://www.behance.net/gallery/211792651/Oraimo-Spacebuds-2-teaser', type: 'behance' },
-        { title: 'Schneehaven — Brand Design', url: 'https://www.behance.net/gallery/156372123/Schneehaven-brand-design', type: 'behance' },
-        { title: 'TNSS 2023', url: 'https://www.behance.net/gallery/184856283/TNSS-2023', type: 'behance' },
-        { title: '40 Days Challenge 2023', url: 'https://www.behance.net/gallery/183844251/40-Days-Challenge-2023', type: 'behance' },
-        { title: 'Nexus Airlines', url: 'https://www.behance.net/gallery/184856549/Nexus-Airlines', type: 'behance' },
-        { title: 'Beyond Horizon — Identity 2022', url: 'https://www.behance.net/gallery/184855373/Beyond-Horizon-Identity-2022', type: 'behance' },
+        { title: 'Mystique Gala — Dinner & Awards', url: 'https://www.behance.net/gallery/208896861/Mystique-Gala-Dinner-and-Awards', type: 'behance', skills: ['design'] },
+        { title: 'Oraimo Spacebuds 2 — Teaser', url: 'https://www.behance.net/gallery/211792651/Oraimo-Spacebuds-2-teaser', type: 'behance', skills: ['design', 'motion'] },
+        { title: 'Schneehaven — Brand Design', url: 'https://www.behance.net/gallery/156372123/Schneehaven-brand-design', type: 'behance', skills: ['design'] },
+        { title: 'TNSS 2023', url: 'https://www.behance.net/gallery/184856283/TNSS-2023', type: 'behance', skills: ['design'] },
+        { title: '40 Days Challenge 2023', url: 'https://www.behance.net/gallery/183844251/40-Days-Challenge-2023', type: 'behance', skills: ['design'] },
+        { title: 'Nexus Airlines', url: 'https://www.behance.net/gallery/184856549/Nexus-Airlines', type: 'behance', skills: ['design'] },
+        { title: 'Beyond Horizon — Identity 2022', url: 'https://www.behance.net/gallery/184855373/Beyond-Horizon-Identity-2022', type: 'behance', skills: ['design'] },
       ]
     },
   ];
 
+  const SKILLS = [
+    { id: 'design', name: 'Brand & graphic design', color: '#8257E5' },
+    { id: 'video',  name: 'Video & photos',         color: '#E0792E' },
+    { id: 'motion', name: 'Motion design',          color: '#2FA39A' },
+  ];
+
   let active = 0;
 
-  function csItemsHTML(era) {
-    return era.caseStudies.length
-      ? era.caseStudies.map(cs => `
+  let mode = 'skill';
+
+  const ALL = ERAS.flatMap(e => e.caseStudies.map(cs => ({ ...cs, era: e.name })));
+
+  function groups() {
+    if (mode === 'era') {
+      return ERAS.map(e => ({
+        name: e.name, sub: e.year, color: e.color,
+        caseStudies: e.caseStudies.map(cs => ({ ...cs, era: e.name }))
+      }));
+    }
+    return SKILLS.map(sk => {
+      const list = ALL.filter(cs => (cs.skills || []).includes(sk.id));
+      return {
+        name: sk.name,
+        sub: String(list.length),
+        color: sk.color,
+        caseStudies: list
+      };
+    });
+  }
+
+  function csItemsHTML(g) {
+    return g.caseStudies.length
+      ? g.caseStudies.map(cs => `
         <a class="cs fade-in" href="${cs.url}" target="_blank" rel="noopener">
           <div class="cs-top">
             <span class="cs-title">${cs.title}</span>
-            <span class="cs-arrow">↗</span>
+            <span class="cs-right">
+              ${mode === 'skill' ? `<span class="cs-era">${cs.era}</span>` : ''}
+              <span class="cs-arrow">↗</span>
+            </span>
           </div>
         </a>
       `).join('')
@@ -464,29 +540,30 @@
   }
 
   function renderIndex() {
+    const G = groups();
     const el = document.getElementById('era-index');
-    el.innerHTML = ERAS.map((era, i) => `
+    el.innerHTML = G.map((g, i) => `
       <div class="era-item">
-        <button class="era-btn ${i === active ? 'active' : ''}" style="--btn-c:${era.color}"
+        <button class="era-btn ${i === active ? 'active' : ''}" style="--btn-c:${g.color}"
           onclick="select(${i})"
-          onmouseenter="tintScreen('${era.color}')"
+          onmouseenter="tintScreen('${g.color}')"
           onmouseleave="resetScreen()">
           <span class="num">${String(i + 1).padStart(2, '0')}</span>
           <span class="body">
-            <span class="name">${era.name}</span>
-            <span class="yr">${era.year}</span>
+            <span class="name">${g.name}</span>
+            <span class="yr">${g.sub}</span>
           </span>
         </button>
-        <div class="era-dropdown ${i === active ? 'open' : ''}" style="--accent:${era.color}">
+        <div class="era-dropdown ${i === active ? 'open' : ''}" style="--accent:${g.color};${isMobile() && i === active ? 'max-height:none' : ''}">
           <div class="era-dropdown-inner">
-            ${csItemsHTML(era)}
+            ${csItemsHTML(g)}
           </div>
         </div>
       </div>
     `).join('');
 
-    const total = ERAS.reduce((n, e) => n + e.caseStudies.length, 0);
-    document.getElementById('total-count').textContent = `${total} projects / ${ERAS.length} eras`;
+    document.getElementById('total-count').textContent =
+      `${ALL.length} projects / ${G.length} ${mode === 'skill' ? 'skills' : 'eras'}`;
   }
 
   function tintScreen(color) {
@@ -497,22 +574,68 @@
     document.body.style.backgroundColor = '#0C0C0D';
   }
 
-  function renderPane() {
-    const era = ERAS[active];
-    document.getElementById('cs-pane').style.setProperty('--accent', era.color);
-    document.getElementById('cs-era-name').textContent = era.name;
-    document.getElementById('cs-era-count').textContent =
-      `${era.caseStudies.length} ${era.caseStudies.length === 1 ? 'project' : 'projects'}`;
+  function isMobile() { return window.matchMedia('(max-width: 720px)').matches; }
 
-    document.getElementById('cs-list').innerHTML = csItemsHTML(era);
+  function renderPane() {
+    const gs = groups();
+    const g = gs[active] || gs[0];
+    document.getElementById('cs-pane').style.setProperty('--accent', g.color);
+    document.getElementById('cs-era-name').textContent = g.name;
+    document.getElementById('cs-era-count').textContent =
+      `${g.caseStudies.length} ${g.caseStudies.length === 1 ? 'project' : 'projects'}`;
+    document.getElementById('cs-list').innerHTML = csItemsHTML(g);
+  }
+
+  function setDropdown(dd, open) {
+    if (!isMobile()) { dd.style.maxHeight = ''; return; }
+    if (open) {
+      dd.style.maxHeight = dd.firstElementChild.offsetHeight + 'px';
+      const done = () => {
+        if (dd.classList.contains('open')) dd.style.maxHeight = 'none';
+        dd.removeEventListener('transitionend', done);
+      };
+      dd.addEventListener('transitionend', done);
+    } else {
+      dd.style.maxHeight = dd.scrollHeight + 'px';
+      void dd.offsetHeight;
+      dd.style.maxHeight = '0px';
+    }
   }
 
   function select(i) {
-    active = i;
+    const mobile = isMobile();
+    active = (mobile && i === active) ? -1 : i;
+    const btns = document.querySelectorAll('.era-btn');
+    document.querySelectorAll('.era-dropdown').forEach((d, k) => {
+      const shouldOpen = k === active;
+      const wasOpen = d.classList.contains('open');
+      btns[k].classList.toggle('active', shouldOpen);
+      d.classList.toggle('open', shouldOpen);
+      if (shouldOpen !== wasOpen) setDropdown(d, shouldOpen);
+    });
+    renderPane();
+    if (mobile && active >= 0) {
+      setTimeout(() => btns[active].scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 380);
+    }
+  }
+
+  function setMode(m) {
+    mode = m;
+    active = isMobile() ? -1 : 0;
+    document.getElementById('vt-skill').classList.toggle('on', m === 'skill');
+    document.getElementById('vt-era').classList.toggle('on', m === 'era');
+    resetScreen();
     renderIndex();
     renderPane();
   }
 
+  window.matchMedia('(max-width: 720px)').addEventListener('change', () => {
+    if (!isMobile() && active < 0) active = 0;
+    renderIndex();
+    renderPane();
+  });
+
+  active = isMobile() ? -1 : 0;
   renderIndex();
   renderPane();
 </script>
